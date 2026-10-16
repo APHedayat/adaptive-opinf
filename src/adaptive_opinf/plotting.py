@@ -12,7 +12,7 @@ def plot_errors(t, curves, ax=None, title=None):
         y, style = c if isinstance(c, tuple) else (c, {})
         ax.semilogy(t, y, label=label, **style)
     ax.set_xlabel("$t$")
-    ax.set_ylabel("error")
+    ax.set_ylabel(r"$\|q_k - q_k^{\mathrm{ref}}\|$")
     ax.grid(alpha=0.3, which="both")
     ax.legend(fontsize=8)
     if title:
