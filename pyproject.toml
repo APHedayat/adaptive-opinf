@@ -24,6 +24,9 @@ dependencies = ["numpy>=1.22", "scipy>=1.10", "matplotlib>=3.5"]
 demos = ["jupyter", "ipykernel"]
 dev = ["pytest"]
 
+[project.urls]
+Source = "https://github.com/APHedayat/adaptive-opinf"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

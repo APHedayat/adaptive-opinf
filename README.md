@@ -33,7 +33,7 @@ and the square-root realization of RLS.
 ## Installation
 
 ```bash
-git clone https://github.com/USERNAME/adaptive-opinf.git
+git clone https://github.com/APHedayat/adaptive-opinf.git
 cd adaptive-opinf
 pip install -e ".[demos]"
 ```
