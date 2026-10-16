@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "adaptive-opinf"
+version: 0.1.0
+license: MIT
+authors:
+  - family-names: Hedayat
+    given-names: Amirpasha
+  - family-names: Balzano
+    given-names: Laura
+  - family-names: Duraisamy
+    given-names: Karthik
+preferred-citation:
+  type: article
+  title: "Adaptive operator inference via transport of learned dynamics across evolving subspaces"
+  authors:
+    - family-names: Hedayat
+      given-names: Amirpasha
+    - family-names: Balzano
+      given-names: Laura
+    - family-names: Duraisamy
+      given-names: Karthik
+  year: 2026
