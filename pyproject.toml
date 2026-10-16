@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-opinf"
+version = "0.1.0"
+description = "Adaptive operator inference: reduced-order models that keep learning online."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Amirpasha Hedayat", email = "ahedayat@umich.edu" },
+    { name = "Laura Balzano" },
+    { name = "Karthik Duraisamy" },
+]
+keywords = [
+    "operator inference", "reduced-order modeling", "online learning",
+    "subspace tracking", "recursive least squares", "scientific machine learning",
+]
+dependencies = ["numpy>=1.22", "scipy>=1.10", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+demos = ["jupyter", "ipykernel"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
