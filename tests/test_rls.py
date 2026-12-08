@@ -5,12 +5,12 @@ from adaptive_opinf import OpInfModel, RLS
 from adaptive_opinf.features import features
 
 
-def _run(projection, sqrt, ridge=None, seed=0):
+def _run(transport, sqrt, ridge=None, seed=0):
     rng = np.random.default_rng(seed)
     r = 3
     model = OpInfModel()
     model.O = rng.standard_normal((r, 1 + r))
-    rls = RLS(projection, sqrt=sqrt, forgetting=0.95, delta=0.5, ridge=ridge)
+    rls = RLS(transport, sqrt=sqrt, forgetting=0.95, delta=0.5, ridge=ridge)
     rls.start(model, [])
     for _ in range(10):
         Q, _ = np.linalg.qr(np.eye(r) + 0.05 * rng.standard_normal((r, r)))
@@ -19,17 +19,17 @@ def _run(projection, sqrt, ridge=None, seed=0):
     return model.O, rls.memory
 
 
-@pytest.mark.parametrize("projection", ["operator", "data"])
-def test_direct_and_square_root_agree(projection):
-    O1, P1 = _run(projection, sqrt=False)
-    O2, P2 = _run(projection, sqrt=True)
+@pytest.mark.parametrize("transport", ["oblique", "orthogonal"])
+def test_direct_and_square_root_agree(transport):
+    O1, P1 = _run(transport, sqrt=False)
+    O2, P2 = _run(transport, sqrt=True)
     assert np.allclose(O1, O2) and np.allclose(P1, P2)
 
 
 @pytest.mark.parametrize("sqrt", [False, True])
 def test_ridge_shrinks_the_prediction(sqrt):
-    O0, _ = _run("operator", sqrt)
-    O1, P = _run("operator", sqrt, ridge=1e-2)
+    O0, _ = _run("oblique", sqrt)
+    O1, P = _run("oblique", sqrt, ridge=1e-2)
     assert np.allclose(O1, O0 @ np.linalg.inv(np.eye(P.shape[0]) + 1e-2 * P))
 
 

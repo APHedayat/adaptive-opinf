@@ -22,7 +22,7 @@ class AdaptiveOpInf:
                  or your own).
     model : OpInfModel (form, inputs, Tikhonov regularization of the offline fit).
     tracker : subspace tracker (default ISVD).
-    operator_update : operator update rule (default RLS with operator projection
+    operator_update : operator update rule (default RLS with oblique transport
                       and the square-root realization).
     zs : number of reduced steps between corrections.
     dt : time step, only used to tell the correction solver the current time.

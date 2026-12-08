@@ -32,7 +32,7 @@ def test_without_corrections_it_is_static_opinf(burgers):
     assert rom.n_corrections == 0
 
 
-@pytest.mark.parametrize("update", [ao.RLS("operator", True), ao.RLS("data", False, ridge=1e-6),
+@pytest.mark.parametrize("update", [ao.RLS("oblique", True), ao.RLS("orthogonal", False, ridge=1e-6),
                                     ao.TransportOnly(), ao.Refit(8), ao.TransportRefit(8)],
                          ids=lambda u: type(u).__name__)
 def test_every_operator_update_runs(burgers, update):

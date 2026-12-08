@@ -27,8 +27,8 @@ Online, every `zs` reduced steps:
 4. **recursive least squares** absorbs the new pair, and the ROM continues.
 
 Step 3 is the part that matters most. The package has both transport rules from the paper,
-*data projection* ($O' = T O G$) and *operator projection* ($O' = T O H^\top$), and both the direct
-and the square-root realization of RLS.
+*orthogonal transport* ($O' = T O H^{-1}$) and *oblique transport* ($O' = T O H^\top$), and both
+the direct and the square-root realization of RLS.
 
 ## Installation
 
@@ -54,7 +54,7 @@ rom = ao.AdaptiveOpInf(
     correction=ao.CoarseFOM(Burgers(dt=5e-3)),            # one FOM step of size zs*dt
     model=ao.OpInfModel(reg=1e-6),
     tracker=ao.ISVD(forgetting=0.01),
-    operator_update=ao.RLS(projection="operator", sqrt=True, forgetting=0.8, delta=1e-2),
+    operator_update=ao.RLS(transport="oblique", sqrt=True, forgetting=0.8, delta=1e-2),
     zs=5, dt=1e-3,
 ).fit(Q[:, :10])                                          # train on 10 snapshots only
 
@@ -72,7 +72,7 @@ function). [`demos/00_custom_problem.ipynb`](demos/00_custom_problem.ipynb) walk
 | **Model** `OpInfModel` | linear or quadratic (`quadratic=True`), inputs (`n_inputs`), Tikhonov `reg` as one number or one weight per block |
 | **Corrections** | `CoarseFOM` (coarse-step FOM), `ROMInitialized` (one FOM step from the ROM state), `SensorCorrection` (sparse noisy sensors, fixed or resampled `SensorArray`) |
 | **Trackers** | `ISVD`, `Oja`, `OneStep`, `GROUSE`, `PAST` (and PETRELS with `least_squares=True`), `WindowedSVD`, `Direct` |
-| **Operator updates** | `RLS(projection="operator" or "data", sqrt=True/False, forgetting, delta, ridge, rescale)`; passing `ridge` turns on the prediction ridge |
+| **Operator updates** | `RLS(transport="oblique" or "orthogonal", sqrt=True/False, forgetting, delta, ridge, rescale)`; passing `ridge` turns on the prediction ridge |
 | **Baselines** | `StaticOpInf`, `TransportOnly`, `Refit`, `TransportRefit` |
 | **Test problems** | `Burgers`, `FisherKPP`, `ShearLayer`, `Thermals`, `ForcedTurbulence`, `FitzHughNagumo` (+ `LiftedFHN`) |
 

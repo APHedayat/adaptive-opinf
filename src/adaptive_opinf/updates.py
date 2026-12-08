@@ -19,10 +19,10 @@ from .features import feature_map, features
 
 
 def transport_maps(T, model):
-    """H = H(T) and G = H(T^+), the feature maps induced by a basis change."""
+    """H = H(T) and H^{-1} = H(T^+), the feature maps induced by a basis change."""
     H = feature_map(T, model.quadratic, model.n_inputs)
-    G = feature_map(np.linalg.pinv(T), model.quadratic, model.n_inputs)
-    return H, G
+    Hinv = feature_map(np.linalg.pinv(T), model.quadratic, model.n_inputs)
+    return H, Hinv
 
 
 class OperatorUpdate:
@@ -41,8 +41,8 @@ class RLS(OperatorUpdate):
 
     Parameters
     ----------
-    projection : 'operator' (O' = T O H^T, P' = H P H^T) or
-                 'data'     (O' = T O G,   P' = G^T P G).
+    transport : 'oblique'    (O' = T O H^T,    P' = H P H^T) or
+                'orthogonal' (O' = T O H^{-1}, P' = H^{-T} P H^{-1}).
     sqrt : True stores the square-root factor L (P = L L^T), False stores P.
     forgetting : forgetting factor lambda in (0, 1].
     delta : prior scale, P_0 = delta I.
@@ -51,13 +51,13 @@ class RLS(OperatorUpdate):
               norm drifts more than 1e3 times away from its initial value.
     """
 
-    def __init__(self, projection="operator", sqrt=True, forgetting=1.0, delta=1.0,
+    def __init__(self, transport="oblique", sqrt=True, forgetting=1.0, delta=1.0,
                  ridge=None, rescale=False):
-        if projection not in ("operator", "data"):
-            raise ValueError("projection must be 'operator' or 'data'")
+        if transport not in ("oblique", "orthogonal"):
+            raise ValueError("transport must be 'oblique' or 'orthogonal'")
         if not (0 < forgetting <= 1) or delta <= 0:
             raise ValueError("need 0 < forgetting <= 1 and delta > 0")
-        self.projection = projection
+        self.transport = transport
         self.sqrt = sqrt
         self.forgetting = forgetting
         self.delta = delta
@@ -76,9 +76,9 @@ class RLS(OperatorUpdate):
         """The inverse-information matrix P."""
         return self.L @ self.L.T if self.sqrt else self.P
 
-    def _transport(self, T, H, G):
-        M = H if self.projection == "operator" else G.T
-        self.O = T @ self.O @ (H.T if self.projection == "operator" else G)
+    def _transport(self, T, H, Hinv):
+        M = H if self.transport == "oblique" else Hinv.T
+        self.O = T @ self.O @ (H.T if self.transport == "oblique" else Hinv)
         if self.sqrt:
             self.L = M @ self.L
         else:
@@ -123,10 +123,10 @@ class RLS(OperatorUpdate):
         return np.linalg.solve((np.eye(d) + self.ridge * self.P).T, self.O.T).T
 
     def update(self, model, T, pairs, history, Phi):
-        H, G = transport_maps(T, model)
-        if not np.all(np.isfinite(G)):
+        H, Hinv = transport_maps(T, model)
+        if not np.all(np.isfinite(Hinv)):
             return
-        self._transport(T, H, G)
+        self._transport(T, H, Hinv)
         for a_prev, a_next, u in pairs:
             self._assimilate(features(a_prev, model.quadratic, u), a_next)
         O = self._predictor()
@@ -140,12 +140,12 @@ class RLS(OperatorUpdate):
 class TransportOnly(OperatorUpdate):
     """Carry the operator into the new basis and learn nothing new."""
 
-    def __init__(self, projection="data"):
-        self.projection = projection
+    def __init__(self, transport="orthogonal"):
+        self.transport = transport
 
     def update(self, model, T, pairs, history, Phi):
-        H, G = transport_maps(T, model)
-        O = T @ model.O @ (H.T if self.projection == "operator" else G)
+        H, Hinv = transport_maps(T, model)
+        O = T @ model.O @ (H.T if self.transport == "oblique" else Hinv)
         if np.all(np.isfinite(O)):
             model.O = O
 
@@ -183,12 +183,12 @@ class TransportRefit(OperatorUpdate):
     the transported operator instead of on zero."""
     uses_history = True
 
-    def __init__(self, window=20, projection="data"):
+    def __init__(self, window=20, transport="orthogonal"):
         self.window = int(window)
-        self.projection = projection
+        self.transport = transport
 
     def update(self, model, T, pairs, history, Phi):
-        TransportOnly(self.projection).update(model, T, pairs, history, Phi)
+        TransportOnly(self.transport).update(model, T, pairs, history, Phi)
         if not history:
             return
         A_prev, A_next, U = _window(history, self.window, Phi, model)
